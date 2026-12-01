@@ -1,0 +1,23 @@
+workflows:
+  hbfix:
+    name: SideStore heartbeat fix (unsigned)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      xcode: 26.2
+    scripts:
+      - name: Fetch submodules
+        script: git submodule update --init --recursive
+      - name: Install tools
+        script: brew install ldid xcbeautify
+      - name: Set version
+        script: |
+          V=$(python3 scripts/ci/workflow.py get-marketing-version)
+          python3 scripts/ci/workflow.py set-marketing-version "${V}-hbfix+$(git rev-parse --short HEAD)"
+      - name: Build unsigned IPA
+        script: |
+          python3 scripts/ci/workflow.py build
+          shasum -a 256 SideStore.ipa
+    artifacts:
+      - SideStore.ipa
+      - build/logs/*.log
