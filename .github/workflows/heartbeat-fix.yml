@@ -11,8 +11,12 @@ concurrency:
 
 jobs:
   build:
-    name: Build SideStore (unsigned)
-    runs-on: macos-26
+    name: Build SideStore (unsigned, ${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-26-intel]
+    runs-on: ${{ matrix.os }}
 
     steps:
       - uses: actions/checkout@v4
@@ -46,10 +50,10 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: build-logs
+          name: build-logs-${{ matrix.os }}
           path: build-logs.zip
 
       - uses: actions/upload-artifact@v4
         with:
-          name: SideStore-hbfix-ipa
+          name: SideStore-hbfix-ipa-${{ matrix.os }}
           path: SideStore.ipa
