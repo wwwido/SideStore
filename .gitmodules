@@ -3,9 +3,8 @@
 [submodule "Dependencies/minimuxer"]
     path = Dependencies/minimuxer
     url = https://github.com/wwwido/minimuxer
-    branch = heartbeat-fix
+    branch = large-ipa
 [submodule "Dependencies/SideSign"]
 	path = Dependencies/SideSign
-	url = https://github.com/SideStore/SideSign
-	branch = main
-
+	url = https://github.com/wwwido/SideSign
+	branch = large-ipa

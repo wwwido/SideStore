@@ -13,7 +13,7 @@ workflows:
       - name: Set version
         script: |
           V=$(python3 scripts/ci/workflow.py get-marketing-version)
-          python3 scripts/ci/workflow.py set-marketing-version "${V}-hbfix+$(git rev-parse --short HEAD)"
+          python3 scripts/ci/workflow.py set-marketing-version "${V}-lipa+$(git rev-parse --short HEAD)"
       - name: Build unsigned IPA
         script: |
           python3 scripts/ci/workflow.py build

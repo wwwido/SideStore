@@ -192,11 +192,12 @@ final class DownloadAppOperation: BasePipelineOperation<InstallAppOperationConte
             try FileManager.default.copyItem(at: fileURL, to: appBundleURL)
         } else {
             // File, so assuming this is a .ipa file.
-            appBundleURL = try FileManager.default.unzipAppBundle(at: fileURL, toDirectory: self.temporaryDirectory)
-            
             // Use context's temporaryDirectory to ensure .ipa isn't deleted before we're done installing.
+            // Copy before unzipping: the system may purge a file-picker Inbox source during a long unzip.
             let ipaURL = self.context.temporaryDirectory.appendingPathComponent("App.ipa")
             try FileManager.default.copyItem(at: fileURL, to: ipaURL)
+            
+            appBundleURL = try FileManager.default.unzipAppBundle(at: ipaURL, toDirectory: self.temporaryDirectory)
             
             self.context.ipaURL = ipaURL
         }

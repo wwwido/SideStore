@@ -13,10 +13,10 @@
     {
       "identity" : "codesignkit",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/mahee96/CodeSignKit.git",
+      "location" : "https://github.com/wwwido/CodeSignKit.git",
       "state" : {
-        "branch" : "main",
-        "revision" : "d0c67710fda9a2646b9e829cb2cf443892728371"
+        "branch" : "large-ipa",
+        "revision" : "f590a17baa26411d7cab0f33e2d0779e2a9af661"
       }
     },
     {

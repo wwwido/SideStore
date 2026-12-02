@@ -640,12 +640,32 @@ private extension AppDelegate {
                 ===================================================\n
                 """
                 
+                // Captured stdout/stderr reach the log file via an async queue that dies with us,
+                // so append to the active log file synchronously first. Not async-signal-safe (nor is the code above).
+                if let path = ConsoleLog.crashLogPath {
+                    // Module-qualified: AppDelegate has its own open(_:).
+                    let fd = Darwin.open(path, O_WRONLY | O_APPEND)
+                    if fd >= 0 {
+                        message.utf8CString.withUnsafeBufferPointer { buffer in
+                            _ = Darwin.write(fd, buffer.baseAddress, buffer.count - 1)
+                        }
+                        _ = Darwin.close(fd)
+                    }
+                }
+                
                 debugLog(message)
                 fputs(message, stderr)
                 fflush(stderr)
                 NSLog("%@", message)
                 
-                raise(signalNumber)
+                switch signalNumber {
+                case SIGTRAP, SIGILL, SIGSEGV, SIGBUS, SIGFPE:
+                    // Return with SIG_DFL restored: the faulting instruction re-executes and the system
+                    // reports the original exception on the original thread, instead of a raise() from here.
+                    return
+                default:
+                    raise(signalNumber)
+                }
             }
         }
     }

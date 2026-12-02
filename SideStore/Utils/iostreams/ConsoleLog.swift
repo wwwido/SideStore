@@ -40,6 +40,10 @@ class ConsoleLog {
     public private(set) var activeLogInfo: LogNameInfo?
     private var compositeStream: OutputStream?
     
+    // C path of the file currently being written, for the crash signal handler's synchronous write.
+    // Old values are never freed: the handler may be reading one concurrently.
+    private(set) static var crashLogPath: UnsafeMutablePointer<CChar>?
+    
     private lazy var consoleLogger: ConsoleLogger = {
         let logFileHandle = createLogFileHandle()!
         let fileOutputStream = FileOutputStream(
@@ -109,6 +113,7 @@ class ConsoleLog {
         }
         let handle = try? FileHandle(forWritingTo: url)
         handle?.seekToEndOfFile()
+        ConsoleLog.crashLogPath = strdup(url.path)
         
         if !fileExists && isRecreation, let handle = handle {
             let timestamp = DateTimeUtil.getDateInTimeStamp(date: Date())
